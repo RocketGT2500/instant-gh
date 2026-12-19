@@ -47,8 +47,8 @@ GALERIES = {
     ),
     "portrait": (
         "portraits-et-rencontres.html", 26,
-        "Portraits et rencontres — Portraits de motards et de passionnés | Instant.GH",
-        "Complicités, rencontres motardes, ombres et présences : 26 portraits de Gallien Humez, photographe de terrain entre Cholet, Clisson et Nantes.",
+        "Portraits et rencontres — Cholet, Clisson et Nantes | Instant.GH",
+        "Un sourire, un regard de côté, un moment de complicité. Découvrez 26 portraits réalisés par Gallien Humez, photographe entre Cholet, Clisson et Nantes.",
     ),
     "arts-legendes": (
         "arts-legendes-et-curiosites.html", 9,
