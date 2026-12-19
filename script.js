@@ -120,14 +120,14 @@ async function initPhotoSite() {
   }, { passive: true });
   lightbox.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
 
-  function buildGalleries(categories) {
+  function buildGalleries(categories, single = false) {
     list.replaceChildren();
     categories.forEach(category => {
       const previewCount = Math.min(8, category.photos.length);
       const article = document.createElement('article');
       article.id = category.id;
       article.className = 'category-block';
-      article.innerHTML = `<div class="category-head"><div><h3>${escapeHtml(category.title)}</h3><p>${escapeHtml(category.text)}</p></div><div class="gallery-actions"><button class="scroll-gallery-button" type="button" aria-label="Faire défiler : ${escapeHtml(category.title)}">Faire défiler →</button><button class="toggle-gallery-button" type="button" aria-expanded="false" aria-controls="gallery-${category.id}">Voir les ${category.photos.length} photos</button></div></div><div class="category-meta">${category.tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join('')}<span class="gallery-count">${previewCount} sur ${category.photos.length} photos</span></div><div id="gallery-${category.id}" class="category-gallery" role="group" aria-label="${escapeHtml(category.title)}"></div><p class="gallery-bottom"><a href="#series">Choisir une autre galerie ↑</a></p>`;
+      article.innerHTML = `<div class="category-head"><div><h3>${escapeHtml(category.title)}</h3><p>${escapeHtml(category.text)}</p></div><div class="gallery-actions"><button class="scroll-gallery-button" type="button" aria-label="Faire défiler : ${escapeHtml(category.title)}">Faire défiler →</button><button class="toggle-gallery-button" type="button" aria-expanded="false" aria-controls="gallery-${category.id}">Voir les ${category.photos.length} photos</button></div></div><div class="category-meta">${category.tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join('')}<span class="gallery-count">${previewCount} sur ${category.photos.length} photos</span></div><div id="gallery-${category.id}" class="category-gallery" role="group" aria-label="${escapeHtml(category.title)}"></div><p class="gallery-bottom"><a href="${single ? '../index.html#series' : '#series'}">Choisir une autre galerie ↑</a></p>`;
       const gallery = article.querySelector('.category-gallery');
       const toggle = article.querySelector('.toggle-gallery-button');
       const scrollButton = article.querySelector('.scroll-gallery-button');
@@ -183,9 +183,8 @@ async function initPhotoSite() {
       });
       list.append(article);
     });
-    document.querySelectorAll('[data-gallery-target]').forEach(link => {
-      if (document.getElementById(link.dataset.galleryTarget)) link.href = `#${link.dataset.galleryTarget}`;
-    });
+    // Les couvertures de l'accueil pointent désormais vers les pages
+    // galeries (galeries/<slug>.html) : ne plus les réécrire en ancres.
     followGalleryHash();
   }
 
@@ -256,15 +255,31 @@ async function initPhotoSite() {
 
   async function loadCatalogue() {
     try {
-      const response = await fetch('catalogue.json?v=20261019-1');
+      const response = await fetch('/catalogue.json?v=20261019-1');
       if (!response.ok) throw new Error('Catalogue indisponible');
       const catalogue = await response.json();
       if (!Array.isArray(catalogue.categories) || !catalogue.categories.length
         || catalogue.categories.some(category => !Array.isArray(category.photos) || !category.photos.length)) {
         throw new Error('Catalogue incomplet');
       }
-      buildGalleries(catalogue.categories);
-      startHero(catalogue.categories);
+      const only = list.dataset.galerie || '';
+      const categories = only
+        ? catalogue.categories.filter(category => category.id === only)
+        : catalogue.categories;
+      if (only && categories.length === 0) throw new Error('Galerie inconnue');
+      if (only) {
+        // Sur une page galerie (/galeries/…), les chemins d'images du
+        // catalogue sont relatifs à la racine : les préfixer par ../
+        for (const category of categories) {
+          for (const photo of category.photos) {
+            for (const size of ['small', 'medium', 'full']) {
+              photo[size].src = `../${photo[size].src}`;
+            }
+          }
+        }
+      }
+      buildGalleries(categories, Boolean(only));
+      if (!only) startHero(categories);
     } catch {
       list.innerHTML = '<p>Les galeries n’ont pas pu être chargées. <button class="toggle-gallery-button" type="button">Réessayer</button> ou <a href="https://gallienc.myportfolio.com/">ouvrir les collections Adobe Portfolio</a>.</p>';
       list.querySelector('button').addEventListener('click', loadCatalogue, { once: true });
