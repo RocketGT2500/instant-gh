@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <title>{{TITLE}}</title>
+    <link rel="canonical" href="{{URL}}" />
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Instant.GH" />
+    <meta property="og:title" content="{{TITLE}}" />
+    <meta property="og:description" content="{{DESCRIPTION}}" />
+    <meta property="og:url" content="{{URL}}" />
+    <meta property="og:image" content="{{COVER}}" />
+    <meta property="og:image:alt" content="{{ALT}}" />{{DIMENSIONS}}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="../styles.css?v=20261017-2" />
+    <link rel="stylesheet" href="../catalogue.css?v=20261017-2" />
+    <script type="application/ld+json">
+{{JSON}}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenu">Aller au contenu</a>
+    <header class="site-header" id="accueil">
+      <nav class="nav" aria-label="Navigation principale">
+        <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">GH</span><span><strong>Instant.GH</strong><small>Photographie de terrain</small></span></a>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="main-menu">Menu</button>
+        <div class="nav-links" id="main-menu"><a href="../index.html#series">Séries</a><a href="../index.html#prestations">Projets photo</a><a href="../index.html#apropos">À propos</a><a href="../index.html#contact">Contact</a></div>
+      </nav>
+    </header>
+    <main id="contenu" class="section">
+      <nav aria-label="Fil d’Ariane"><a href="../index.html">Accueil</a> / <a href="../index.html#series">Galeries</a> / {{NAME}}</nav>
+      <div class="section-heading">
+        <p class="eyebrow">Les photographies — Instant.GH</p>
+        <h1>{{NAME}}</h1>
+      </div>
+      <div class="category-list" id="category-list" data-galerie="{{ID}}">
+        <article class="category-block">
+          <p>{{TEXT}}</p>
+          <div class="category-meta">{{TAGS}}<span class="gallery-count">{{COUNT}} photos</span></div>
+          <div class="category-gallery" role="group" aria-label="{{NAME}}">
+{{PHOTOS}}
+          </div>
+        </article>
+      </div>
+      <noscript><p>Pour consulter les photographies sans JavaScript, <a href="https://gallienc.myportfolio.com/">ouvrez les collections sur Adobe Portfolio</a>.</p></noscript>
+      <nav class="hero-actions" aria-label="Galeries">
+        {{NAV}}
+      </nav>
+      <p class="hero-actions"><a class="button primary" href="../index.html#contact">Présenter mon projet</a></p>
+    </main>
+    <footer class="footer"><p>© <span id="year">2026</span> Instant.GH — Photographie de terrain</p><div class="footer-links"><a href="../mentions.html">Mentions et données personnelles</a><a href="https://www.instagram.com/instant.gh/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#contenu">Retour en haut</a></div></footer>
+    <script src="../script.js?v=20261019-1" defer></script>
+  </body>
+</html>
