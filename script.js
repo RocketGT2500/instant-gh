@@ -33,7 +33,7 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[character]));
 const sourceSet = photo => `${photo.small.src} ${photo.small.width}w, ${photo.medium.src} ${photo.medium.width}w`;
-const gallerySizes = '(max-width: 600px) 80vw, 340px';
+const gallerySizes = '(max-width: 600px) 100vw, 340px';
 const expandedSizes = '(max-width: 600px) calc(100vw - 64px), (max-width: 1100px) 30vw, 260px';
 
 // Le script est partagé avec les pages d’informations et de remerciement.
@@ -60,7 +60,7 @@ async function initPhotoSite() {
   const lightbox = document.createElement('dialog');
   lightbox.className = 'lightbox';
   lightbox.setAttribute('aria-label', 'Visionneuse de photographies');
-  lightbox.innerHTML = '<button class="lightbox-close" type="button" aria-label="Fermer l’image agrandie">×</button><button class="lightbox-nav lightbox-prev" type="button" aria-label="Photo précédente">‹</button><img class="lightbox-image" alt="" /><button class="lightbox-nav lightbox-next" type="button" aria-label="Photo suivante">›</button><p class="lightbox-caption" aria-live="polite"></p>';
+  lightbox.innerHTML = '<button class="lightbox-close" type="button" aria-label="Fermer l’image agrandie">×</button><button class="lightbox-nav lightbox-prev" type="button" aria-label="Photo précédente">‹</button><button class="lightbox-zoom" type="button" aria-label="Zoom ×2" aria-pressed="false">×2</button><div class="lightbox-stage"><img class="lightbox-image" alt="" /></div><button class="lightbox-nav lightbox-next" type="button" aria-label="Photo suivante">›</button><p class="lightbox-caption" aria-live="polite"></p>';
   document.body.append(lightbox);
   const lightboxImage = lightbox.querySelector('.lightbox-image');
   const lightboxCaption = lightbox.querySelector('.lightbox-caption');
@@ -69,12 +69,29 @@ async function initPhotoSite() {
   let returnFocus;
   let imageRequest = 0;
 
+  const stage = lightbox.querySelector('.lightbox-stage');
+  const zoom = lightbox.querySelector('.lightbox-zoom');
+  function setZoom(enabled) {
+    lightbox.classList.toggle('is-zoomed', enabled);
+    zoom.setAttribute('aria-pressed', String(enabled));
+    zoom.textContent = enabled ? '×1' : '×2';
+    stage.scrollLeft = (stage.scrollWidth - stage.clientWidth) / 2;
+    stage.scrollTop = (stage.scrollHeight - stage.clientHeight) / 2;
+  }
+  function toggleZoom() {
+    setZoom(!lightbox.classList.contains('is-zoomed'));
+  }
+  zoom.addEventListener('click', toggleZoom);
+  lightboxImage.addEventListener('click', toggleZoom);
+
   async function showPhoto(index) {
     const request = ++imageRequest;
     activeIndex = (index + activeCategory.photos.length) % activeCategory.photos.length;
     const photo = activeCategory.photos[activeIndex];
     lightboxCaption.textContent = `${activeIndex + 1} / ${activeCategory.photos.length} — ${photo.title || photo.alt}`;
+    lightboxImage.style.setProperty('--ratio', photo.full.width / photo.full.height);
     lightboxImage.src = photo.medium.src;
+    setZoom(false);
     lightboxImage.alt = photo.alt;
     lightbox.setAttribute('aria-busy', 'true');
     const full = new Image();
@@ -92,7 +109,7 @@ async function initPhotoSite() {
   lightbox.querySelector('.lightbox-close').addEventListener('click', () => lightbox.close());
   lightbox.querySelector('.lightbox-prev').addEventListener('click', () => showPhoto(activeIndex - 1));
   lightbox.querySelector('.lightbox-next').addEventListener('click', () => showPhoto(activeIndex + 1));
-  lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
+  lightbox.addEventListener('click', event => { if (event.target === lightbox || event.target === stage) lightbox.close(); });
   lightbox.addEventListener('close', () => {
     imageRequest++;
     document.body.classList.remove('lightbox-open');
@@ -108,7 +125,7 @@ async function initPhotoSite() {
   });
   let touchStart = null;
   lightbox.addEventListener('touchstart', event => {
-    touchStart = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
+    touchStart = !lightbox.classList.contains('is-zoomed') && event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null;
   }, { passive: true });
   lightbox.addEventListener('touchend', event => {
     if (touchStart) {
